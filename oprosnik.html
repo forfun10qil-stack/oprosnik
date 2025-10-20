@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мини-квест из 3 загадок</title>
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #89f7fe, #66a6ff);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            color: #333;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            width: 350px;
+            text-align: center;
+        }
+
+        input {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 10px;
+            width: 90%;
+            margin-bottom: 10px;
+        }
+
+        button {
+            background: #66a6ff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #558efc;
+        }
+
+        h3 {
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="card">
+        <h2>Квест из 3 загадок 🧩</h2>
+        <input id="name" type="text" placeholder="Твоё имя или класс"><br>
+
+        <div id="questions">
+            <div>
+                <h3>1️⃣ Что можно видеть с закрытыми глазами?</h3>
+                <input id="q1" type="text" placeholder="Ответ на загадку 1">
+            </div>
+            <div>
+                <h3>2️⃣ Без рук, без ног, а рисовать умеет?</h3>
+                <input id="q2" type="text" placeholder="Ответ на загадку 2">
+            </div>
+            <div>
+                <h3>3️⃣ Не огонь, а жжётся?</h3>
+                <input id="q3" type="text" placeholder="Ответ на загадку 3">
+            </div>
+        </div>
+
+        <button onclick="sendAnswers()">Отправить ответы</button>
+        <p id="message"></p>
+    </div>
+
+    <script>
+        const correctAnswers = {
+            q1: "сон",
+            q2: "карандаш",
+            q3: "крапива"
+        };
+
+        async function sendAnswers() {
+            const name = document.getElementById("name").value.trim();
+            const q1 = document.getElementById("q1").value.trim().toLowerCase();
+            const q2 = document.getElementById("q2").value.trim().toLowerCase();
+            const q3 = document.getElementById("q3").value.trim().toLowerCase();
+            const message = document.getElementById("message");
+
+            if (!name) {
+                message.textContent = "Введите имя!";
+                return;
+            }
+
+            let score = 0;
+            if (q1 === correctAnswers.q1) score++;
+            if (q2 === correctAnswers.q2) score++;
+            if (q3 === correctAnswers.q3) score++;
+
+            message.textContent = `Ты ответил правильно на ${ score }/3 вопросов!`;
+
+            // Отправляем результаты в Google Таблицу
+            fetch("https://script.google.com/macros/s/AKfycbzkGmwoGB8qhJj3tgo16jxcZFnJ5UyQrMMcPDWWKmnbV_33pYT79fJDzQhy8uRZEHMGbA/exec", {
+                method: "POST",
+                body: new URLSearchParams({
+                    name,
+                    q1,
+                    q2,
+                    q3,
+                    score
+                })
+            })
+                .then(() => message.textContent += " ✅ Ответы отправлены!")
+                .catch(() => message.textContent += " ⚠️ Ошибка при отправке.");
+        }
+    </script>
+</body>
+
+</html>
